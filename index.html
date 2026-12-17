@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+	<!-- Global site tag (gtag.js) - Google Analytics -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-FSX1Z1XQBV"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+
+	  gtag('config', 'G-FSX1Z1XQBV');
+	</script>
+    <title>サウンド制御アプリ</title>
+    <link href="css/design.css" rel="stylesheet" type="text/css">
+    <link href="css/bootstrap-4.3.1.css" rel="stylesheet" type="text/css">
+	<script src="js/jquery.min.js1.7.2.js"></script><!--ドラッグドロップ読み込み用 -->
+    <!-- Blocklyのライブラリ -->
+    <script src="js/blockly_compressed.js"></script>
+    <script src="js/blocks_compressed.js"></script>
+    <script src="js/javascript_compressed.js"></script>
+    <script src="msg/js/ja.js"></script>
+    <!-- 自作ブロックの定義 -->
+    <script src="js/myblock_Stub.js"></script>
+    <script src="js/myblock_Definition.js"></script>
+    <script src="js/workspace.js" defer></script>
+    <!-- マイコンとの通信 (iPad: 音声通信 FSK / Windows・ChromeOS: USB HID) -->
+    <script type="module" src="js/comm_init.js"></script>
+    <script src="js/ud1_comm.js"></script>
+    <script src="js/demo.js"></script>
+    <script src="js/function.js"></script>
+    <script src="js/function_inputdata.js"></script>
+    <script src="js/function_share.js"></script>
+  </head>
+  <body style="padding-top: 70px">
+    <!-- ワークスペースのエリア -->
+	<div class="container-fluid" id="droppable">
+		
+	<div id="printhead">
+	<div class="row justify-content-center" id="droppable">
+	<input type="text" size="3" id="print_nen">年　
+	<input type="text" size="3" id="print_kumi">組　
+	<input type="text" size="3" id="print_ban">番　
+	 名前：<input type="text" id="print_name" size="20">
+	</div><p></p>
+	<div class="row justify-content-center">
+	 <div class="col-sm-8">タイトル：<input type="text" id="print_title" size="80"></div>
+	</div>
+	<div class="row justify-content-center">
+		<div class="col-sm-5">構想：<br><div class="printwaku" id="print-koso"></div><textarea class="text-height-5" id="print-text-koso"></textarea></div>
+		<div class="col-sm-5">仕様：<br><div class="printwaku" id="print-siyo"></div><textarea class="text-height-5" id="print-text-siyo"></textarea></div>
+	</div>
+	<div class="row justify-content-center">
+		<div class="col-sm-5">工夫点：<br><div class="printwaku" id="print-kuhu"></div><textarea class="text-height-5" id="print-text-kuhu"></textarea></div>
+		<div class="col-sm-5">感想：<br><div class="printwaku" id="print-kanso"></div><textarea class="text-height-5" id="print-text-kanso"></textarea></div>
+	</div>
+	<div class="row justify-content-center">
+		<a class="printbtn" id="prtbtn1" href="#" onClick="printBlock()">印刷</a>
+		<a class="printbtn" id="prtbtn2" href="#" onClick="printNoDisplay()">キャンセル</a>
+	</div>
+	</div>
+		
+	<div class="row justify-content-center">
+		<div class="col-sm-3 img-center">
+			<div class="pro_status_tenso" id='tenso_status'>転送中</div>
+			<div class="pro_status_jikko" id='jikko_status'>実行中</div>
+		</div>
+		<div class="col-sm-6 img-center">
+		接続状態：<span style="color:blue" id="setuzokujotai">接続されていません</span>
+		</div>
+		<div class="col-sm-3">
+		</div>
+    </div>
+		
+    <div class="row justify-content-right">
+      <div class="col" id="blocklyDiv" style="height: 400px; width: 100%;"></div>
+	  <div class="col-sm-6 m_area" id="wrap"  style="height: 400px;">ここに音符が表示されます。<br>ブロックでプログラムした場合はメニューの「音符表示・更新」をクリックし、<br>下の鍵盤でプログラムした場合は自動で表示されます。</div>
+    </div>
+    
+	<div class="row justify-content-center" id="taka_ken">
+    	<div class="col-md-6">
+			<form id="nagasa">
+			<input type="radio" name="q1" value="0"> 16分音符
+			<input type="radio" name="q1" value="1"> 8分音符
+			<input type="radio" name="q1" value="2" checked> 4分音符
+			<input type="radio" name="q1" value="3"> 付点4分音符
+			<input type="radio" name="q1" value="4"> 2分音符
+			</form>
+   		</div> 
+    </div>
+	<div class="row justify-content-center" id="wb_ken">
+		<!--<img src="img/ken.png" name="56" id="kensiro" onClick="clickImg()" width="594" height="112" alt=""/>-->
+		<img src="img/white1.png" class="ken1" onClick="clickImg(0)" width="25" height="84" alt="ド"/>
+		<img src="img/black.png" class="ken2" onClick="clickImg(1)" width="18" height="59" alt=""/>
+		<img src="img/white1.png" class="ken3" onClick="clickImg(2)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken4" onClick="clickImg(3)" width="18" height="59" alt=""/>
+		<img src="img/white1.png" class="ken5" onClick="clickImg(4)" width="25" height="84" alt=""/>
+		<img src="img/white1.png" class="ken6" onClick="clickImg(5)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken7" onClick="clickImg(6)" width="18" height="59" alt=""/>
+		<img src="img/white1.png" class="ken8" onClick="clickImg(7)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken9" onClick="clickImg(8)" width="18" height="59" alt=""/>
+		<img src="img/white1.png" class="ken10" onClick="clickImg(9)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken11" onClick="clickImg(10)" width="18" height="59" alt=""/>
+		<img src="img/white1.png" class="ken12" onClick="clickImg(11)" width="25" height="84" alt=""/>
+		
+		<img src="img/white2.png" class="ken13" onClick="clickImg(12)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken14" onClick="clickImg(13)" width="18" height="59" alt=""/>
+		<img src="img/white2.png" class="ken15" onClick="clickImg(14)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken16" onClick="clickImg(15)" width="18" height="59" alt=""/>
+		<img src="img/white2.png" class="ken17" onClick="clickImg(16)" width="25" height="84" alt=""/>
+		<img src="img/white2.png" class="ken18" onClick="clickImg(17)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken19" onClick="clickImg(18)" width="18" height="59" alt=""/>
+		<img src="img/white2.png" class="ken20" onClick="clickImg(19)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken21" onClick="clickImg(20)" width="18" height="59" alt=""/>
+		<img src="img/white2.png" class="ken22" onClick="clickImg(21)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken23" onClick="clickImg(22)" width="18" height="59" alt=""/>
+		<img src="img/white2.png" class="ken24" onClick="clickImg(23)" width="25" height="84" alt=""/>
+		
+		<img src="img/white3.png" class="ken25" onClick="clickImg(24)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken26" onClick="clickImg(25)" width="18" height="59" alt=""/>
+		<img src="img/white3.png" class="ken27" onClick="clickImg(26)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken28" onClick="clickImg(27)" width="18" height="59" alt=""/>
+		<img src="img/white3.png" class="ken29" onClick="clickImg(28)" width="25" height="84" alt=""/>
+		<img src="img/white3.png" class="ken30" onClick="clickImg(29)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken31" onClick="clickImg(30)" width="18" height="59" alt=""/>
+		<img src="img/white3.png" class="ken32" onClick="clickImg(31)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken33" onClick="clickImg(32)" width="18" height="59" alt=""/>
+		<img src="img/white3.png" class="ken34" onClick="clickImg(33)" width="25" height="84" alt=""/>
+		<img src="img/black.png" class="ken35" onClick="clickImg(34)" width="18" height="59" alt=""/>
+		<img src="img/white3.png" class="ken36" onClick="clickImg(35)" width="25" height="84" alt=""/>
+		<img src="img/white4.png" class="ken37" onClick="clickImg(36)" width="25" height="84" alt=""/>
+		
+		<img src="img/white5.png" class="ken185" onClick="clickImg(185)" width="25" height="84" alt=""/>
+    </div>
+	<div class="row">
+		<form name="form2"><textarea style="display:none;" name='textarea1' id='proText'>プログラム</textarea></form>
+		<form name="form3"><textarea style="display:none;" name='textarea2' id='sendText'>転送データ</textarea></form>
+		<form name="form6"><textarea style="display:none;" name='textarea5' id='inputsenddata'>読み込みデータ</textarea></form>
+	</div>
+		
+    </div>
+	  
+	<div id="restoreModal" class="modal" onclick="pressCancelRestoreBlocks(event)">
+      <div class="modalWindow" style="width: 480px">
+        <div class="modalHeader">
+          開きたいプログラムを選択してください。
+        </div>
+        <ul id="restoreList">
+        </ul>
+        <div class="modalFooter">
+          <a onclick="cancelRestoreBlocks()">キャンセル</a>
+        </div>
+      </div>
+    </div>  
+
+    <!-- ツールボックスの定義 -->
+<xml xmlns="https://developers.google.com/blockly/xml" id="toolbox" style="display: none">
+  <category name="制御" colour="#ffbf00">
+    <block type="start"></block>
+    <block type="ledsetup"></block>
+	<block type="tempo"><field name="speed">2</field></block>  
+    <block type="linksetup">
+		<field name="linkdo">off</field>
+		<field name="linkdos">off</field>
+		<field name="linkre">off</field>
+		<field name="linkres">off</field>
+		<field name="linkmi">off</field>
+		<field name="linkfa">off</field>
+		<field name="linkfas">off</field>
+		<field name="linkso">off</field>
+		<field name="linksos">off</field>
+		<field name="linkra">off</field>
+		<field name="linkras">off</field>
+		<field name="linksi">off</field>
+		<field name="linkkyu">off</field>
+	</block>
+  </category>
+  <category name="16分音符" colour="#00aaff">
+    <block type="16-1-do"></block>
+    <block type="16-1-dos"></block>
+    <block type="16-1-re"></block>
+    <block type="16-1-res"></block>
+    <block type="16-1-mi"></block>
+    <block type="16-1-fa"></block>
+    <block type="16-1-fas"></block>
+    <block type="16-1-so"></block>
+    <block type="16-1-sos"></block>
+    <block type="16-1-ra"></block>
+    <block type="16-1-ras"></block>
+    <block type="16-1-si"></block>
+    <block type="16-2-do"></block>
+    <block type="16-2-dos"></block>
+    <block type="16-2-re"></block>
+    <block type="16-2-res"></block>
+    <block type="16-2-mi"></block>
+    <block type="16-2-fa"></block>
+    <block type="16-2-fas"></block>
+    <block type="16-2-so"></block>
+    <block type="16-2-sos"></block>
+    <block type="16-2-ra"></block>
+    <block type="16-2-ras"></block>
+    <block type="16-2-si"></block>
+    <block type="16-3-do"></block>
+    <block type="16-3-dos"></block>
+    <block type="16-3-re"></block>
+    <block type="16-3-res"></block>
+    <block type="16-3-mi"></block>
+    <block type="16-3-fa"></block>
+    <block type="16-3-fas"></block>
+    <block type="16-3-so"></block>
+    <block type="16-3-sos"></block>
+    <block type="16-3-ra"></block>
+    <block type="16-3-ras"></block>
+    <block type="16-3-si"></block>
+    <block type="16-4-do"></block>
+    <block type="16-kyu"></block>
+  </category>
+  <category name="8分音符" colour="#00ff80">
+    <block type="8-1-do"></block>
+    <block type="8-1-dos"></block>
+    <block type="8-1-re"></block>
+    <block type="8-1-res"></block>
+    <block type="8-1-mi"></block>
+    <block type="8-1-fa"></block>
+    <block type="8-1-fas"></block>
+    <block type="8-1-so"></block>
+    <block type="8-1-sos"></block>
+    <block type="8-1-ra"></block>
+    <block type="8-1-ras"></block>
+    <block type="8-1-si"></block>
+    <block type="8-2-do"></block>
+    <block type="8-2-dos"></block>
+    <block type="8-2-re"></block>
+    <block type="8-2-res"></block>
+    <block type="8-2-mi"></block>
+    <block type="8-2-fa"></block>
+    <block type="8-2-fas"></block>
+    <block type="8-2-so"></block>
+    <block type="8-2-sos"></block>
+    <block type="8-2-ra"></block>
+    <block type="8-2-ras"></block>
+    <block type="8-2-si"></block>
+    <block type="8-3-do"></block>
+    <block type="8-3-dos"></block>
+    <block type="8-3-re"></block>
+    <block type="8-3-res"></block>
+    <block type="8-3-mi"></block>
+    <block type="8-3-fa"></block>
+    <block type="8-3-fas"></block>
+    <block type="8-3-so"></block>
+    <block type="8-3-sos"></block>
+    <block type="8-3-ra"></block>
+    <block type="8-3-ras"></block>
+    <block type="8-3-si"></block>
+    <block type="8-4-do"></block>
+    <block type="8-kyu"></block>
+  </category>
+  <category name="4分音符" colour="#ff8c1a">
+    <block type="4-1-do"></block>
+    <block type="4-1-dos"></block>
+    <block type="4-1-re"></block>
+    <block type="4-1-res"></block>
+    <block type="4-1-mi"></block>
+    <block type="4-1-fa"></block>
+    <block type="4-1-fas"></block>
+    <block type="4-1-so"></block>
+    <block type="4-1-sos"></block>
+    <block type="4-1-ra"></block>
+    <block type="4-1-ras"></block>
+    <block type="4-1-si"></block>
+    <block type="4-2-do"></block>
+    <block type="4-2-dos"></block>
+    <block type="4-2-re"></block>
+    <block type="4-2-res"></block>
+    <block type="4-2-mi"></block>
+    <block type="4-2-fa"></block>
+    <block type="4-2-fas"></block>
+    <block type="4-2-so"></block>
+    <block type="4-2-sos"></block>
+    <block type="4-2-ra"></block>
+    <block type="4-2-ras"></block>
+    <block type="4-2-si"></block>
+    <block type="4-3-do"></block>
+    <block type="4-3-dos"></block>
+    <block type="4-3-re"></block>
+    <block type="4-3-res"></block>
+    <block type="4-3-mi"></block>
+    <block type="4-3-fa"></block>
+    <block type="4-3-fas"></block>
+    <block type="4-3-so"></block>
+    <block type="4-3-sos"></block>
+    <block type="4-3-ra"></block>
+    <block type="4-3-ras"></block>
+    <block type="4-3-si"></block>
+    <block type="4-4-do"></block>
+    <block type="4-kyu"></block>
+  </category>
+  <category name="付点4分音符" colour="#5cb1d6">
+    <block type="4f-1-do"></block>
+    <block type="4f-1-dos"></block>
+    <block type="4f-1-re"></block>
+    <block type="4f-1-res"></block>
+    <block type="4f-1-mi"></block>
+    <block type="4f-1-fa"></block>
+    <block type="4f-1-fas"></block>
+    <block type="4f-1-so"></block>
+    <block type="4f-1-sos"></block>
+    <block type="4f-1-ra"></block>
+    <block type="4f-1-ras"></block>
+    <block type="4f-1-si"></block>
+    <block type="4f-2-do"></block>
+    <block type="4f-2-dos"></block>
+    <block type="4f-2-re"></block>
+    <block type="4f-2-res"></block>
+    <block type="4f-2-mi"></block>
+    <block type="4f-2-fa"></block>
+    <block type="4f-2-fas"></block>
+    <block type="4f-2-so"></block>
+    <block type="4f-2-sos"></block>
+    <block type="4f-2-ra"></block>
+    <block type="4f-2-ras"></block>
+    <block type="4f-2-si"></block>
+    <block type="4f-3-do"></block>
+    <block type="4f-3-dos"></block>
+    <block type="4f-3-re"></block>
+    <block type="4f-3-res"></block>
+    <block type="4f-3-mi"></block>
+    <block type="4f-3-fa"></block>
+    <block type="4f-3-fas"></block>
+    <block type="4f-3-so"></block>
+    <block type="4f-3-sos"></block>
+    <block type="4f-3-ra"></block>
+    <block type="4f-3-ras"></block>
+    <block type="4f-3-si"></block>
+    <block type="4f-4-do"></block>
+    <block type="4f-kyu"></block>
+  </category>
+  <category name="2分音符" colour="#cf63cf">
+    <block type="2-1-do"></block>
+    <block type="2-1-dos"></block>
+    <block type="2-1-re"></block>
+    <block type="2-1-res"></block>
+    <block type="2-1-mi"></block>
+    <block type="2-1-fa"></block>
+    <block type="2-1-fas"></block>
+    <block type="2-1-so"></block>
+    <block type="2-1-sos"></block>
+    <block type="2-1-ra"></block>
+    <block type="2-1-ras"></block>
+    <block type="2-1-si"></block>
+    <block type="2-2-do"></block>
+    <block type="2-2-dos"></block>
+    <block type="2-2-re"></block>
+    <block type="2-2-res"></block>
+    <block type="2-2-mi"></block>
+    <block type="2-2-fa"></block>
+    <block type="2-2-fas"></block>
+    <block type="2-2-so"></block>
+    <block type="2-2-sos"></block>
+    <block type="2-2-ra"></block>
+    <block type="2-2-ras"></block>
+    <block type="2-2-si"></block>
+    <block type="2-3-do"></block>
+    <block type="2-3-dos"></block>
+    <block type="2-3-re"></block>
+    <block type="2-3-res"></block>
+    <block type="2-3-mi"></block>
+    <block type="2-3-fa"></block>
+    <block type="2-3-fas"></block>
+    <block type="2-3-so"></block>
+    <block type="2-3-sos"></block>
+    <block type="2-3-ra"></block>
+    <block type="2-3-ras"></block>
+    <block type="2-3-si"></block>
+    <block type="2-4-do"></block>
+    <block type="2-kyu"></block>
+  </category>
+</xml>
+	  
+<xml id="startBlocks" style="display: none">
+  <block type="ledsetup" x="266" y="10">
+	<next>
+		<block type="tempo">
+		<field name="speed">2</field>
+			<next>
+			   <block type="linksetup">
+				    <field name="linkdo">off</field>
+					<field name="linkdos">off</field>
+					<field name="linkre">off</field>
+					<field name="linkres">off</field>
+					<field name="linkmi">off</field>
+					<field name="linkfa">off</field>
+					<field name="linkfas">off</field>
+					<field name="linkso">off</field>
+					<field name="linksos">off</field>
+					<field name="linkra">off</field>
+					<field name="linkras">off</field>
+					<field name="linksi">off</field>
+					<field name="linkkyu">off</field>
+			   </block>
+			</next>
+		</block>
+	</next>	
+</block>
+</xml>
+    <script>		
+      //Blocklyをdivにはめ込み
+      var toolbox = document.getElementById("toolbox");
+      var options = { 
+	      toolbox : toolbox, 
+	      maxBlocks : Infinity,
+	      css : true, 
+	      sounds : false, 
+	   	  zoom : { 
+			wheel : true, 
+			startScale : 1, 
+			maxScale : 3, 
+			minScale : 0.3, 
+			scaleSpeed : 1.2
+		  }
+      };
+      var workspace = Blockly.inject('blocklyDiv', options);
+
+	    document.getElementById("printhead").style.display ="none";
+	    document.getElementById("print-koso").style.display ="none";
+	    document.getElementById("print-siyo").style.display ="none";
+	    document.getElementById("print-kuhu").style.display ="none";
+	    document.getElementById("print-kanso").style.display ="none";
+		document.getElementById("tenso_status").style.display ="none";
+		document.getElementById("jikko_status").style.display ="none";
+		
+		//自動保存したプログラムの呼び出し
+  		autosavefile_read();
+		
+	  //ファイル読み込み用
+	  window.addEventListener('DOMContentLoaded', function(){
+        document.getElementById("readfile").addEventListener('change', function(){
+		  var fileinfo = document.getElementById("readfile").value.split('.');
+          var input = document.getElementById("readfile").files[0];
+          var reader = new FileReader();
+          reader.addEventListener('load', function(){
+			  if (fileinfo[1] == "snd" || fileinfo[1] == "udsd"){
+          		uploadCode(reader.result);				  
+			  }
+			  else{
+				sharelist_to_program(reader.result);
+			  }			  
+			  document.getElementById("readfile").value = "";
+          }, false);
+          reader.readAsText(input, 'UTF-8');
+        }, false);
+	    });
+		
+	  //最初に表示するブロック
+	  //Blockly.Xml.domToWorkspace(document.getElementById('startBlocks'), workspace);
+		
+		//保存ファイルのドラッグドロップ処理
+		$(function() {
+			var droppable = $("#droppable");
+
+			// File API が使用できない場合は諦めます.
+			if(!window.FileReader) {
+			  alert("File API がサポートされていません。");
+			  return false;
+			}
+
+			// イベントをキャンセルするハンドラです.
+			var cancelEvent = function(event) {
+				event.preventDefault();
+				event.stopPropagation();
+				return false;
+			}
+
+			// dragenter, dragover イベントのデフォルト処理をキャンセルします.
+			droppable.bind("dragenter", cancelEvent);
+			droppable.bind("dragover", cancelEvent);
+
+			// ドロップ時のイベントハンドラを設定します.
+			var handleDroppedFile = function(event) {
+				// ファイルは複数ドロップされる可能性がありますが, ここでは 1 つ目のファイルを扱います.
+				var file = event.originalEvent.dataTransfer.files[0];
+				if (strSplit(file.name,1,".") == "udsd"){
+					// ファイルの内容は FileReader で読み込みます.
+					var fileReader = new FileReader();
+					fileReader.onload = function(event) {
+					  // event.target.result に読み込んだファイルの内容が入っています.
+					  uploadCode(event.target.result);
+					}
+					fileReader.readAsText(file);
+
+					// デフォルトの処理をキャンセルします.
+					cancelEvent(event);
+					return false;
+				}
+				else {
+					alert("ドロップされたファイルはこのモードで保存されたものではありません。");
+					return false;
+				}
+			}
+			// ドロップ時のイベントハンドラを設定します.
+			droppable.bind("drop", handleDroppedFile);
+      });
+    </script>
+	  
+	<nav class="navbar fixed-top navbar-expand-lg navbar-light bg-light">サウンド制御アプリ(UD-1)
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent1" aria-controls="navbarSupportedContent1" aria-expanded="false" aria-label="Toggle navigation"> <span class="navbar-toggler-icon"></span> </button>
+  <div class="collapse navbar-collapse" id="navbarSupportedContent1">
+    <ul class="navbar-nav mx-auto">
+      <li class="nav-item dropdown">
+		  <a class="nav-link dropdown-toggle" href="#"  id="navbarDropdown1" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">ファイル</a>
+          <div class="dropdown-menu" aria-labelledby="navbarDropdown1">
+			<a class="dropdown-item" onclick="saveCode()" href="#">ブラウザへ保存</a>
+			<a class="dropdown-item" onclick="restoreBlocks()" href="#">ブラウザから読み込み</a>
+            <div class="dropdown-divider"></div>
+			<a class="dropdown-item aback" onclick="saveFile(event)" href="#">ファイルへ保存</a>		
+			<label class="dropdown-item read_label"><form name="test">ファイルから読み込み<input type="file" id="readfile" accept=".udsd,.snd,.sf16" hidden></form></label>
+			<div class="dropdown-divider"></div>
+			<a class="dropdown-item" onclick="read_demo(1)" href="#">初期プログラム</a>
+			<div class="dropdown-divider"></div>
+			<a class="dropdown-item" onclick="input_send_data()" href="#">送信済データ読み込み</a>
+          </div>
+      </li>
+	  <li class="nav-item"> <a class="nav-link aback" href="#" onclick="soundImg()">　音符表示・更新　</a></li>
+	  <li class="nav-item"> <a class="nav-link aback" ontouchstart="" href="#" onclick="commConnect()">接続処理　</a></li>
+      <li class="nav-item"> <a class="nav-link aback" ontouchstart="" href="#" onclick="commSend()">　転送　　</a></li>
+      <li class="nav-item"> <a class="nav-link aback" ontouchstart="" href="#" onclick="commRun()">　実行　　</a></li>
+	  <li class="nav-item dropdown">
+		  <a class="nav-link dropdown-toggle" href="#"  id="navbarDropdown1" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">メロディ再生</a>
+          <div class="dropdown-menu" aria-labelledby="navbarDropdown1">
+            <a class="dropdown-item" onclick="playsound(0)" href="#">すべて再生</a>
+            <a class="dropdown-item" onclick="playsound(1)" href="#">最後の10音符再生</a>
+            <a class="dropdown-item" onclick="playsound(2)" href="#">最後の20音符再生</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" onclick="stopsound()" href="#">停止</a>
+          </div>
+      </li>
+	  <li class="nav-item dropdown">
+		  <a class="nav-link dropdown-toggle" href="#"  id="navbarDropdown1" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">　その他</a>
+          <div class="dropdown-menu" aria-labelledby="navbarDropdown1">
+			<a class="dropdown-item" onclick="disp_memory()" href="#">消費メモリ表示</a>
+			<div class="dropdown-divider"></div>
+			<a class="dropdown-item" onclick="printDisplay()" href="#">レポート作成</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="help/operation.pdf" target="_blank">ヘルプ</a>
+          </div>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<script src="js/soundplay.js"></script>
+<script src="js/jquery-3.4.1.min.js" type="text/javascript"></script>
+<script src="js/popper.min.js" type="text/javascript"></script>
+<script src="js/bootstrap-4.3.1.js" type="text/javascript"></script>
+  </body>
+</html>
